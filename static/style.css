@@ -1,0 +1,401 @@
+/* =========================================
+   CSS VARIABLES & RESET
+   ========================================= */
+:root {
+    --droid-green: #39ff14;
+    --droid-dark-green: #0a290a;
+    --neon-blue: #00f3ff;
+    --neon-pink: #ff0055;
+    --bg-dark: #020202;
+    --panel-bg: rgba(10, 15, 10, 0.85);
+    --border-color: rgba(57, 255, 20, 0.2);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    outline: none;
+}
+
+html {
+    /* 1. Move the dark color AND the grid image here */
+    background-color: var(--bg-dark);
+    background-image: 
+        linear-gradient(rgba(57, 255, 20, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57, 255, 20, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    
+    /* 2. Ensure it covers full height */
+    height: 100%;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: #e0e0e0;
+    font-family: 'Rajdhani', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+    /* Tech Grid Background */
+    background-image: none;
+    background-size: 40px 40px;
+}
+
+/* Scanline Overlay */
+body::after {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+    background-size: 100% 4px;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+a { text-decoration: none; color: inherit; transition: 0.3s; }
+ul { list-style: none; }
+
+/* =========================================
+   ANIMATIONS
+   ========================================= */
+@keyframes pulse-green {
+    0% { box-shadow: 0 0 5px var(--droid-green); }
+    50% { box-shadow: 0 0 20px var(--droid-green), 0 0 10px var(--droid-green) inset; }
+    100% { box-shadow: 0 0 5px var(--droid-green); }
+}
+
+@keyframes text-flicker {
+    0% { opacity: 1; }
+    3% { opacity: 0.1; }
+    6% { opacity: 1; }
+    7% { opacity: 0.1; }
+    8% { opacity: 1; }
+    100% { opacity: 1; }
+}
+
+@keyframes slide-down {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(0); }
+}
+
+/* =========================================
+   LAYOUT: HEADER (FIXED TOP)
+   ========================================= */
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 40px;
+    background: rgba(2, 2, 2, 0.95);
+    border-bottom: 2px solid var(--droid-green);
+    z-index: 1000;
+    box-shadow: 0 5px 20px rgba(57, 255, 20, 0.1);
+    animation: slide-down 0.5s ease-out;
+}
+
+.logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo span { color: var(--droid-green); text-shadow: 0 0 10px var(--droid-green); }
+
+.status-dot {
+    width: 10px; height: 10px;
+    background: var(--droid-green);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--droid-green);
+    animation: pulse-green 2s infinite;
+}
+
+.nav-links {
+    display: flex;
+    gap: 40px;
+    font-family: 'Share Tech Mono', monospace;
+}
+
+.nav-links li a {
+    font-size: 1.1rem;
+    color: #888;
+    text-transform: uppercase;
+    position: relative;
+}
+
+.nav-links li a:hover, .nav-links li a.active {
+    color: var(--droid-green);
+    text-shadow: 0 0 8px var(--droid-green);
+}
+
+.nav-links li a::after {
+    content: '[';
+    position: absolute;
+    left: -15px;
+    opacity: 0;
+    transition: 0.3s;
+    color: var(--droid-green);
+}
+.nav-links li a::before {
+    content: ']';
+    position: absolute;
+    right: -15px;
+    opacity: 0;
+    transition: 0.3s;
+    color: var(--droid-green);
+}
+.nav-links li a:hover::after, .nav-links li a:hover::before {
+    opacity: 1;
+    left: -10px;
+    right: -10px;
+}
+
+.profile-badge {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 8px 20px;
+    border: 1px solid var(--border-color);
+    background: rgba(57, 255, 20, 0.05);
+    cursor: pointer;
+    transition: 0.3s;
+    clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+}
+
+.profile-badge:hover {
+    background: var(--droid-green);
+    color: black;
+    box-shadow: 0 0 20px var(--droid-green);
+}
+
+/* =========================================
+   HERO SECTION
+   ========================================= */
+.hero {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    position: relative;
+    padding-top: 80px; /* Offset for fixed header */
+}
+
+.hero-content {
+    z-index: 2;
+    max-width: 800px;
+}
+
+.glitch-wrapper {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 5rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    position: relative;
+    color: white;
+    animation: text-flicker 4s infinite;
+}
+
+.subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--droid-green);
+    margin-bottom: 40px;
+    letter-spacing: 2px;
+    background: rgba(0,0,0,0.6);
+    display: inline-block;
+    padding: 5px 15px;
+    border: 1px solid var(--droid-green);
+}
+
+.primary-btn {
+    padding: 20px 50px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: black;
+    background: var(--droid-green);
+    border: none;
+    cursor: pointer;
+    clip-path: polygon(15% 0, 100% 0, 100% 70%, 85% 100%, 0 100%, 0 30%);
+    transition: 0.3s;
+    box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
+}
+
+.primary-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px var(--droid-green);
+    background: white;
+}
+
+/* Background HUD Elements */
+.hud-ring {
+    position: absolute;
+    border: 1px dashed rgba(57, 255, 20, 0.2);
+    border-radius: 50%;
+    z-index: 1;
+    pointer-events: none;
+}
+.r1 { width: 500px; height: 500px; animation: spin 20s linear infinite; }
+.r2 { width: 700px; height: 700px; border-color: rgba(0, 243, 255, 0.1); animation: spin 30s linear infinite reverse; }
+
+@keyframes spin { 100% { transform: rotate(360deg); } }
+
+/* =========================================
+   GAMES GRID
+   ========================================= */
+.section-container {
+    padding: 80px 5%;
+    min-height: 100vh;
+    background: transparent;
+    border-top: 1px solid var(--border-color);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 50px;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 15px;
+}
+
+.section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    color: white;
+    text-transform: uppercase;
+}
+.section-title span { color: var(--droid-green); }
+
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+/* TECH CARD DESIGN */
+.tech-card {
+    background: #080808;
+    border: 1px solid #222;
+    position: relative;
+    height: 400px;
+    transition: 0.4s;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.tech-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 2px;
+    background: var(--droid-green);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: 0.4s;
+    z-index: 10;
+}
+
+.tech-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--droid-green);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+}
+
+.tech-card:hover::before { transform: scaleX(1); }
+
+.card-visual {
+    height: 60%;
+    background: #111;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-visual img {
+    width: 100%; height: 100%; object-fit: cover;
+    opacity: 0.6;
+    transition: 0.5s;
+}
+
+.tech-card:hover .card-visual img { opacity: 1; transform: scale(1.1); }
+
+.card-body {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(20,20,20,0) 0%, rgba(57,255,20,0.05) 100%);
+}
+
+.card-tags {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--neon-blue);
+    margin-bottom: 5px;
+}
+
+.card-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+    color: white;
+}
+
+.btn-launch {
+    background: transparent;
+    border: 1px solid var(--droid-green);
+    color: var(--droid-green);
+    padding: 10px;
+    text-align: center;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-launch:hover {
+    background: var(--droid-green);
+    color: black;
+    box-shadow: 0 0 15px var(--droid-green);
+}
+
+/* Floating Corner Accents */
+.corner-accent {
+    position: absolute;
+    width: 10px; height: 10px;
+    border: 2px solid var(--droid-green);
+    transition: 0.3s;
+    opacity: 0;
+}
+.c-tl { top: 5px; left: 5px; border-right: 0; border-bottom: 0; }
+.c-br { bottom: 5px; right: 5px; border-left: 0; border-top: 0; }
+
+.tech-card:hover .corner-accent { opacity: 1; }
+
+/* =========================================
+   RESPONSIVENESS
+   ========================================= */
+@media (max-width: 768px) {
+    header { padding: 0 20px; }
+    .nav-links { display: none; }
+    .glitch-wrapper { font-size: 3rem; }
+    .section-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .games-grid { grid-template-columns: 1fr; }
+}
