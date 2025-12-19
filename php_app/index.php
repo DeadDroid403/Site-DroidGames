@@ -1,35 +1,17 @@
+<?php
+require 'config.php'; 
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DroidGames | Home</title>
-    <!-- Clean, futuristic fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="static/style.css">
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <!-- HEADER -->
-    <header>
-        <div class="logo">
-            <div class="status-dot"></div>
-            DROID<span>GAMES</span>
-        </div>
-        
-        <nav>
-            <ul class="nav-links">
-                <li><a href="#" class="active">Home</a></li>
-                <li><a href="games.php">Games</a></li>
-                <li><a href="#leaderboard">Rankings</a></li>
-                <li><a href="#market">Market</a></li>
-            </ul>
-        </nav>
-
-        <div class="profile-badge">
-            <span style="font-family: 'Share Tech Mono'">ID: 884-X</span>
-            <div style="width: 20px; height: 20px; background: var(--droid-green); clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);"></div>
-        </div>
-    </header>
+    <?php include 'header.php';?>
 
     <!-- HERO SECTION -->
     <section class="hero">
@@ -50,6 +32,5 @@
             </button>
         </div>
     </section>
-    <script src="static/script.js"></script>
 </body>
 </html>
