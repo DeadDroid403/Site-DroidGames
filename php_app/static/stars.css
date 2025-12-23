@@ -1,0 +1,50 @@
+/* STAR BACKGROUND SYSTEM */
+body {
+    background-color: #050505; /* Deep black/grey background */
+    overflow-x: hidden; /* Prevent horizontal scrollbar */
+}
+
+/* 1. STATIC BACKGROUND STARS */
+.static-star {
+    position: absolute;
+    background: white;
+    border-radius: 50%; 
+    pointer-events: none;
+    z-index: 0; /* Push behind text */
+}
+
+/* 2. TWINKLING STARS */
+.twinkle-star {
+    position: absolute;
+    background: white;
+    width: 2px;
+    height: 2px;
+    transform: rotate(45deg); 
+    opacity: 0; 
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 3. SHOOTING STAR */
+.shooting-star {
+    position: absolute;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(255,255,255,0.4) 40%, rgba(255,255,255,0) 100%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0; 
+}
+
+/* The head of the meteor */
+.shooting-star::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px; 
+    height: 2px;
+    background: #fff;
+    border-radius: 50%; 
+    box-shadow: 0 0 4px 1px rgba(255, 255, 255, 0.7); 
+}

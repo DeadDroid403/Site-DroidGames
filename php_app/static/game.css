@@ -1,0 +1,217 @@
+/* =========================================
+   GAMES GRID
+   ========================================= */
+.section-container {
+    padding: 80px 5%;
+    min-height: 100vh;
+    background: transparent;
+    border-top: 1px solid var(--border-color);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 50px;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 15px;
+}
+
+.section-title {
+    font-family: var(--font-display); /* Using variable */
+    font-size: 2.5rem;
+    color: white;
+    text-transform: uppercase;
+}
+.section-title span { color: var(--droid-green); }
+
+.games-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+/* TECH CARD DESIGN */
+.tech-card {
+    background: #080808;
+    border: 1px solid #222;
+    position: relative;
+    height: 400px;
+    transition: 0.4s;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.tech-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 2px;
+    background: var(--droid-green);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: 0.4s;
+    z-index: 10;
+}
+
+.tech-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--droid-green);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+}
+
+.tech-card:hover::before { transform: scaleX(1); }
+
+.card-visual {
+    height: 60%;
+    background: #111;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-visual img {
+    width: 100%; height: 100%; object-fit: cover;
+    opacity: 0.6;
+    transition: 0.5s;
+}
+
+.tech-card:hover .card-visual img { opacity: 1; transform: scale(1.1); }
+
+.card-body {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(20,20,20,0) 0%, rgba(57,255,20,0.05) 100%);
+}
+
+.card-tags {
+    font-family: var(--font-code); /* Using variable */
+    font-size: 0.8rem;
+    color: var(--neon-blue);
+    margin-bottom: 5px;
+}
+
+.card-title {
+    font-family: var(--font-display); /* Using variable */
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+    color: white;
+}
+
+/* =========================================
+   LAUNCH BUTTON & LOADING BAR
+   ========================================= */
+.btn-launch {
+    /* Container setup */
+    position: relative; /* Needed for the absolute bar inside */
+    z-index: 1;         /* Ensures text sits on top of the bar */
+    overflow: hidden;   /* Clips the bar so it stays inside border */
+    
+    /* Visuals */
+    background: transparent;
+    border: 1px solid var(--droid-green);
+    color: var(--droid-green);
+    padding: 10px 20px;
+    text-align: center;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: 0.3s;
+    
+    /* Layout */
+    display: block;
+    width: 100%;
+    margin-top: 25px; /* Keeps the safe distance from text */
+}
+
+/* Hover Effect (Only when NOT loading) */
+.btn-launch:not(.loading):hover {
+    box-shadow: 0 0 15px var(--droid-green);
+    background: rgba(57, 255, 20, 0.1);
+}
+
+/* THE LOADING BAR (Hidden by default) */
+.btn-launch::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    width: 0%;  /* Starts empty */
+    background: var(--droid-green);
+    z-index: -1; /* Puts it behind the text */
+    transition: width 2.7s ease-in-out; /* The loading speed */
+}
+
+/* ACTIVE STATE (Triggered by JS) */
+.btn-launch.loading {
+    color: black; /* Switch text to black for contrast */
+    border-color: var(--droid-green);
+}
+
+.btn-launch.loading::after {
+    width: 100%; /* Fills the button */
+}
+
+/* Floating Corner Accents */
+.corner-accent {
+    position: absolute;
+    width: 10px; height: 10px;
+    border: 2px solid var(--droid-green);
+    transition: 0.3s;
+    opacity: 0;
+}
+.c-tl { top: 5px; left: 5px; border-right: 0; border-bottom: 0; }
+.c-br { bottom: 5px; right: 5px; border-left: 0; border-top: 0; }
+
+.tech-card:hover .corner-accent { opacity: 1; }
+
+
+
+/* =========================================
+   GAME CARD ICON ANIMATIONS
+   ========================================= */
+
+/* 1. Override the default full-size image style for icons */
+.card-visual .game-icon {
+    width: 140px;       /* Adjust size as needed */
+    height: 140px;
+    object-fit: contain;
+    opacity: 0.8;       /* Slight transparency for hologram feel */
+    
+    /* NEON GLOW EFFECT */
+    filter: drop-shadow(0 0 3px var(--droid-green));
+    
+    /* ANIMATION */
+    animation: hologram-float 2.5s ease-in-out infinite;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* 2. Hover Effects (Triggered when hovering the card) */
+.tech-card:hover .game-icon {
+    opacity: 1;
+    transform: scale(1.15) translateY(-10px); /* Pop out effect */
+    filter: drop-shadow(0 0 5px var(--droid-green)) 
+            drop-shadow(0 0 10px var(--droid-green)); /* Intense Glow */
+}
+
+/* 3. The Floating Animation Keyframes */
+@keyframes hologram-float {
+    0% {
+        transform: translateY(0px) scale(1);
+        filter: drop-shadow(0 0 2px var(--droid-green));
+    }
+    50% {
+        transform: translateY(-15px) scale(1.02); /* Moves up */
+        filter: drop-shadow(0 0 8px var(--droid-green)); /* Glow pulsates */
+    }
+    100% {
+        transform: translateY(0px) scale(1);
+        filter: drop-shadow(0 0 2px var(--droid-green));
+    }
+}
+

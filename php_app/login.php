@@ -32,6 +32,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DroidGames | System Login</title>
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <link rel="stylesheet" href="/static/stars.css">
 </head>
 <body>
 
@@ -77,9 +79,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </form>
 
             <div class="auth-footer">
-                NO ID FOUND? <a href="/register.php">CREATE IDENTITY</a>
+                First Time Here?  <a href="/register.php">CREATE IDENTITY</a>
             </div>
         </div>
     </div>
+    <script src="/static/stars.js"></script>
 </body>
 </html>

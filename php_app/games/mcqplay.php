@@ -16,7 +16,7 @@ if (!isset($_GET['category']) || !isset($_GET['difficulty'])) {
 // 2. Initialize Game Session
 $_SESSION['current_game_category'] = $_GET['category'];
 $_SESSION['current_game_difficulty'] = $_GET['difficulty'];
-// Note: We handle score in JS now for display, PHP session update happens in background via handler
+
 $catDisplay = strtoupper(htmlspecialchars($_GET['category']));
 $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
 ?>
@@ -25,8 +25,12 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DroidGames | Active Session</title>
+    <title>DroidGames | MCQ Session</title>
+    
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/stars.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
     <style>
         /* --- LAYOUT FIXES --- */
         .hud-panel {
@@ -70,6 +74,8 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
+            /* Ensure animations don't trigger scrollbars during exit */
+            overflow: hidden; 
         }
 
         /* --- BUTTON STYLES --- */
@@ -81,11 +87,14 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             font-family: 'Rajdhani';
             font-size: 1.1rem;
             cursor: pointer;
-            transition: 0.2s;
+            transition: border-color 0.2s, background 0.2s; /* Removed all to prevent conflict with animate.css transform */
             position: relative;
-            overflow: hidden;
+            /* overflow: hidden; Removed to allow animation effects */
             display: flex;
             align-items: center;
+            
+            /* Ensure animation speed is consistent */
+            --animate-duration: 0.8s;
         }
         
         .opt-key {
@@ -101,7 +110,7 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             background: rgba(57, 255, 20, 0.05);
         }
 
-        /* --- LOGIC STATES (FIXED) --- */
+        /* --- LOGIC STATES --- */
         .option-btn.correct { 
             background: var(--droid-green) !important; 
             color: #000000 !important; 
@@ -110,7 +119,6 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             font-weight: bold;
         }
         
-        /* FIX: FORCE ALL CHILDREN (Text & Spans) TO BE BLACK */
         .option-btn.correct * {
             color: #000000 !important;
         }
@@ -156,42 +164,18 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             z-index: 100;
         }
-        /* --- MUTE BUTTON (Floating) --- */
+        
+        /* Mute Button */
         #audio-toggle {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: 50px;
-            height: 50px;
-            background: rgba(10, 20, 10, 0.9);
-            border: 1px solid var(--droid-green);
-            border-radius: 50%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 1.5rem;
-            cursor: pointer;
-            z-index: 1000;
-            transition: all 0.3s ease;
-            box-shadow: 0 0 8px rgba(57, 255, 20, 0.2);
-            user-select: none;
+            position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px;
+            background: rgba(10, 20, 10, 0.9); border: 1px solid var(--droid-green);
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            font-size: 1.5rem; cursor: pointer; z-index: 1000; transition: all 0.3s ease;
+            box-shadow: 0 0 8px rgba(57, 255, 20, 0.2); user-select: none;
         }
-
-        #audio-toggle:hover {
-            transform: scale(1.1);
-            box-shadow: 0 0 20px var(--droid-green);
-            color: black;
-        }
-
-        #audio-toggle.muted {
-            border-color: #666;
-            color: #666;
-            box-shadow: none;
-        }
-        #audio-toggle.muted:hover {
-            background: #333;
-            color: white;
-        }
+        #audio-toggle:hover { transform: scale(1.1); box-shadow: 0 0 20px var(--droid-green); color: black; }
+        #audio-toggle.muted { border-color: #666; color: #666; box-shadow: none; }
+        #audio-toggle.muted:hover { background: #333; color: white; }
     </style>
 </head>
 <body>
@@ -205,11 +189,11 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
                 <strong style="font-size: 1rem;"><?php echo $catDisplay; ?> // <?php echo $diffDisplay; ?></strong>
             </div>
             <div class="stat-item" style="text-align: center;">
-                <span>SEQUENCE</span>
+                <span>QUESTION</span>
                 <strong id="q-counter" style="color: white;">WAITING...</strong>
             </div>
             <div class="stat-item" style="text-align: right;">
-                <span>INTEL COLLECTED</span>
+                <span>INTEL SOLVED</span>
                 <strong id="score-display">0</strong>
             </div>
         </div>
@@ -219,7 +203,7 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             <div id="loading-overlay">
                 <div class="status-dot" style="width: 20px; height: 20px; margin-bottom: 20px;"></div>
                 <h2 style="font-family: 'Orbitron'; color: white;" id="loading-text">ESTABLISHING UPLINK...</h2>
-                <p style="font-family: 'Share Tech Mono'; color: var(--droid-green);">FETCHING NEURAL DATA</p>
+                <p style="font-family: 'Share Tech Mono'; color: var(--droid-green);">FETCHING MCQ NEURAL DATA</p>
             </div>
 
             <div id="game-interface" style="display: none;">
@@ -233,7 +217,7 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
                     </div>
 
                 <div id="btn-next-container">
-                    <button id="btn-next" class="btn-next">NEXT SEQUENCE >></button>
+                    <button id="btn-next" class="btn-next">NEXT QUESTION >></button>
                 </div>
             </div>
 
@@ -247,6 +231,7 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             handlerUrl: "/games/mcq_handler.php"
         };
     </script>
+    <script src="/static/stars.js"></script>
     <script src="/static/mcq_engine.js"></script>
     <script src="/static/mcq_audio.js"></script>
 </body>

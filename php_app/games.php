@@ -6,8 +6,10 @@ require 'config.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DroidGames | System Active</title>
+    <title>DroidGames | Active Games</title>
     <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/game.css">
+    <link rel="stylesheet" href="/static/stars.css">
 </head>
 <body>
     <!-- HEADER -->
@@ -35,7 +37,7 @@ require 'config.php';
                     <div>
                         <div class="card-tags">QUIZ // TRIVIA</div>
                         <div class="card-title">MULTIPLE CHOICE</div>
-                        <p style="color: #666; font-size: 0.9rem;">Choose 1 out of 4 answers.</p>
+                        <p style="color: #666; font-size: 0.9rem;">Four doors. Only one opens.</p>
                     </div>
                     
                     <button class="btn-launch" data-url="games/mcqgame.php">LAUNCH</button>
@@ -43,23 +45,9 @@ require 'config.php';
             </div>
 
             <!-- Card 2 -->
-            <div class="tech-card">
-                <div class="corner-accent c-tl"></div>
-                <div class="corner-accent c-br"></div>
-                <div class="card-visual">
-                    <div style="font-size: 4rem; color: #333;">🔫</div>
-                </div>
-                <div class="card-body">
-                    <div>
-                        <div class="card-tags">FPS // COMPETITIVE</div>
-                        <div class="card-title">CYBER RAID</div>
-                        <p style="color: #666; font-size: 0.9rem;">Tactical 5v5 combat simulation.</p>
-                    </div>
-                    <button class="btn-launch">LAUNCH</button>
-                </div>
-            </div>
         </div>
     </section>
     <script src="/static/loading_button.js"></script>
+    <script src="/static/stars.js"></script>
 </body>
 </html>

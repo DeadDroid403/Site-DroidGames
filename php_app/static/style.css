@@ -1,10 +1,10 @@
 /* =========================================
-   1. UPDATED FONT IMPORT
+   1. FONT IMPORT
    ========================================= */
 @import url('https://fonts.googleapis.com/css2?family=Merienda:wght@400;700&family=Teko:wght@400;700&family=Fira+Code:wght@400;700&family=Inter:wght@400;600&display=swap');
 
 /* =========================================
-   2. UPDATED CSS VARIABLES
+   2. CSS VARIABLES
    ========================================= */
 :root {
     /* --- Colors --- */
@@ -23,7 +23,11 @@
     --font-script: 'Merienda', cursive;       /* Menu: Your stylized preference */
 }
 
-/* Adjusting Teko Headings (they usually need to be larger because they are narrow) */
+/* =========================================
+   2. Main CSS
+   ========================================= */
+
+
 .section-title, .glitch-wrapper {
     font-size: 6rem; 
     letter-spacing: 1px;
@@ -37,22 +41,16 @@
 }
 
 html {
-    /* 1. Move the dark color AND the grid image here */
     background-color: var(--bg-dark);
-    /* 2. Ensure it covers full height */
     height: 100%;
 }
 
 body {
     background-color: var(--bg-dark);
     color: #e0e0e0;
-    
-    /* UPDATED: Using Variable */
     font-family: var(--font-main);
-    
-    overflow-x: hidden;
-    min-height: 100vh;
-    /* Tech Grid Background */
+    height: 100vh;
+    overflow: hidden;
     background-image: none;
     background-size: 40px 40px;
 }
@@ -70,6 +68,7 @@ body::after {
 
 a { text-decoration: none; color: inherit; transition: 0.3s; }
 ul { list-style: none; }
+
 
 /* =========================================
    ANIMATIONS
@@ -94,8 +93,44 @@ ul { list-style: none; }
     to { transform: translateY(0); }
 }
 
+/* NEW: Custom Shake Sequence 
+   Cycle Total: 4s
+   0-1s (0-25%): ShakeX
+   1-2s (25-50%): Gap
+   2-3s (50-75%): ShakeY
+   3-4s (75-100%): Gap
+*/
+@keyframes shake-sequence {
+    /* --- Phase 1: ShakeX (0% - 25%) --- */
+    0%, 25% { transform: translate3d(0, 0, 0); }
+    2.5%, 7.5%, 12.5%, 17.5%, 22.5% { transform: translate3d(-10px, 0, 0); }
+    5%, 10%, 15%, 20% { transform: translate3d(10px, 0, 0); }
+
+    /* --- Phase 2: Gap (25% - 50%) --- */
+    /* No transform changes here, stays at 0,0,0 */
+
+    /* --- Phase 3: ShakeY (50% - 75%) --- */
+    50% { transform: translate3d(0, 0, 0); }
+    52.5%, 57.5%, 62.5%, 67.5%, 72.5% { transform: translate3d(0, -10px, 0); }
+    55%, 60%, 65%, 70% { transform: translate3d(0, 10px, 0); }
+    75% { transform: translate3d(0, 0, 0); }
+
+    /* --- Phase 4: Gap (75% - 100%) --- */
+    100% { transform: translate3d(0, 0, 0); }
+}
+
+@keyframes rubberBand {
+    from { transform: scale3d(1, 1, 1); }
+    30% { transform: scale3d(1.25, 0.75, 1); }
+    40% { transform: scale3d(0.75, 1.25, 1); }
+    50% { transform: scale3d(1.15, 0.85, 1); }
+    65% { transform: scale3d(0.95, 1.05, 1); }
+    75% { transform: scale3d(1.05, 0.95, 1); }
+    to { transform: scale3d(1, 1, 1); }
+}
+
 /* =========================================
-   LAYOUT: HEADER (FIXED TOP)
+   LAYOUT: HEADER 
    ========================================= */
 header {
     position: fixed;
@@ -117,7 +152,6 @@ header {
 .logo {
     /* UPDATED: Using Variable */
     font-family: var(--font-display);
-    
     font-size: 1.8rem;
     font-weight: 900;
     letter-spacing: 2px;
@@ -140,7 +174,6 @@ header {
 .nav-links {
     display: flex;
     gap: 40px;
-    
     /* UPDATED: Applied Merienda via Variable */
     font-family: var(--font-script);
     font-weight: 700; /* Added weight for better visibility */
@@ -203,6 +236,8 @@ header {
    ========================================= */
 .hero {
     height: 100vh;
+    width: 100%;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -226,7 +261,9 @@ header {
     text-transform: uppercase;
     position: relative;
     color: white;
-    animation: text-flicker 4s infinite;
+    animation: text-flicker 4s infinite, shake-sequence 4s linear infinite;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
 }
 
 .subtitle {
@@ -242,29 +279,28 @@ header {
 }
 
 .primary-btn {
-    padding: 20px 50px;
+    padding: 10px 50px;
     font-family: var(--font-display); /* Using variable */
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     font-weight: bold;
-    color: black;
+    color: black !important;
     background: var(--droid-green);
     border: none;
     cursor: pointer;
     clip-path: polygon(15% 0, 100% 0, 100% 70%, 85% 100%, 0 100%, 0 30%);
-    transition: 0.3s;
+    transition: background 0.3s, box-shadow 0.3s;
     box-shadow: 0 0 15px rgba(57, 255, 20, 0.5);
 }
 
 .primary-btn:hover {
-    transform: scale(1.05);
+    animation: rubberBand 1s;
     box-shadow: 0 0 40px var(--droid-green);
-    background: white;
 }
 
 /* Background HUD Elements */
 .hud-ring {
     position: absolute;
-    border: 1px dashed rgba(57, 255, 20, 0.2);
+    border: 10px dashed rgba(57, 255, 20, 0.2);
     border-radius: 50%;
     z-index: 1;
     pointer-events: none;
@@ -274,177 +310,6 @@ header {
 
 @keyframes spin { 100% { transform: rotate(360deg); } }
 
-/* =========================================
-   GAMES GRID
-   ========================================= */
-.section-container {
-    padding: 80px 5%;
-    min-height: 100vh;
-    background: transparent;
-    border-top: 1px solid var(--border-color);
-}
-
-.section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 50px;
-    border-bottom: 2px solid var(--border-color);
-    padding-bottom: 15px;
-}
-
-.section-title {
-    font-family: var(--font-display); /* Using variable */
-    font-size: 2.5rem;
-    color: white;
-    text-transform: uppercase;
-}
-.section-title span { color: var(--droid-green); }
-
-.games-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
-}
-
-/* TECH CARD DESIGN */
-.tech-card {
-    background: #080808;
-    border: 1px solid #222;
-    position: relative;
-    height: 400px;
-    transition: 0.4s;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-
-.tech-card::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 100%; height: 2px;
-    background: var(--droid-green);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: 0.4s;
-    z-index: 10;
-}
-
-.tech-card:hover {
-    transform: translateY(-5px);
-    border-color: var(--droid-green);
-    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-}
-
-.tech-card:hover::before { transform: scaleX(1); }
-
-.card-visual {
-    height: 60%;
-    background: #111;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.card-visual img {
-    width: 100%; height: 100%; object-fit: cover;
-    opacity: 0.6;
-    transition: 0.5s;
-}
-
-.tech-card:hover .card-visual img { opacity: 1; transform: scale(1.1); }
-
-.card-body {
-    padding: 20px;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    background: linear-gradient(180deg, rgba(20,20,20,0) 0%, rgba(57,255,20,0.05) 100%);
-}
-
-.card-tags {
-    font-family: var(--font-code); /* Using variable */
-    font-size: 0.8rem;
-    color: var(--neon-blue);
-    margin-bottom: 5px;
-}
-
-.card-title {
-    font-family: var(--font-display); /* Using variable */
-    font-size: 1.4rem;
-    margin-bottom: 10px;
-    color: white;
-}
-
-/* =========================================
-   LAUNCH BUTTON & LOADING BAR
-   ========================================= */
-.btn-launch {
-    /* Container setup */
-    position: relative; /* Needed for the absolute bar inside */
-    z-index: 1;         /* Ensures text sits on top of the bar */
-    overflow: hidden;   /* Clips the bar so it stays inside border */
-    
-    /* Visuals */
-    background: transparent;
-    border: 1px solid var(--droid-green);
-    color: var(--droid-green);
-    padding: 10px 20px;
-    text-align: center;
-    font-weight: bold;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: 0.3s;
-    
-    /* Layout */
-    display: block;
-    width: 100%;
-    margin-top: 25px; /* Keeps the safe distance from text */
-}
-
-/* Hover Effect (Only when NOT loading) */
-.btn-launch:not(.loading):hover {
-    box-shadow: 0 0 15px var(--droid-green);
-    background: rgba(57, 255, 20, 0.1);
-}
-
-/* THE LOADING BAR (Hidden by default) */
-.btn-launch::after {
-    content: '';
-    position: absolute;
-    top: 0; left: 0;
-    height: 100%;
-    width: 0%;  /* Starts empty */
-    background: var(--droid-green);
-    z-index: -1; /* Puts it behind the text */
-    transition: width 2.7s ease-in-out; /* The loading speed */
-}
-
-/* ACTIVE STATE (Triggered by JS) */
-.btn-launch.loading {
-    color: black; /* Switch text to black for contrast */
-    border-color: var(--droid-green);
-}
-
-.btn-launch.loading::after {
-    width: 100%; /* Fills the button */
-}
-
-/* Floating Corner Accents */
-.corner-accent {
-    position: absolute;
-    width: 10px; height: 10px;
-    border: 2px solid var(--droid-green);
-    transition: 0.3s;
-    opacity: 0;
-}
-.c-tl { top: 5px; left: 5px; border-right: 0; border-bottom: 0; }
-.c-br { bottom: 5px; right: 5px; border-left: 0; border-top: 0; }
-
-.tech-card:hover .corner-accent { opacity: 1; }
 
 /* =========================================
    RESPONSIVENESS
@@ -458,132 +323,3 @@ header {
 }
 
 
-/* =========================================
-   AUTH PAGES (Login/Register)
-   ========================================= */
-.auth-wrapper {
-    min-height: calc(100vh - 80px); /* Subtract header height */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding-top: 80px;
-}
-
-.auth-box {
-    background: rgba(10, 15, 10, 0.95);
-    border: 1px solid var(--droid-green);
-    padding: 40px;
-    width: 100%;
-    max-width: 450px;
-    position: relative;
-    box-shadow: 0 0 30px rgba(57, 255, 20, 0.1);
-    clip-path: polygon(5% 0, 100% 0, 100% 90%, 95% 100%, 0 100%, 0 10%);
-}
-
-/* Corner decorations for the form */
-.auth-box::before {
-    content: '';
-    position: absolute;
-    top: 0; left: 0; width: 20px; height: 20px;
-    border-top: 2px solid var(--droid-green);
-    border-left: 2px solid var(--droid-green);
-}
-.auth-box::after {
-    content: '';
-    position: absolute;
-    bottom: 0; right: 0; width: 20px; height: 20px;
-    border-bottom: 2px solid var(--droid-green);
-    border-right: 2px solid var(--droid-green);
-}
-
-.form-group {
-    margin-bottom: 25px;
-    position: relative;
-}
-
-.form-label {
-    display: block;
-    color: var(--droid-green);
-    font-family: var(--font-code); /* Using variable */
-    margin-bottom: 8px;
-    font-size: 0.9rem;
-    letter-spacing: 1px;
-}
-
-.form-input {
-    width: 100%;
-    background: #050505;
-    border: 1px solid #333;
-    padding: 12px 15px;
-    color: white;
-    font-family: var(--font-main); /* Using variable */
-    font-size: 1.1rem;
-    transition: 0.3s;
-}
-
-.form-input:focus {
-    border-color: var(--droid-green);
-    box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
-}
-
-.error-msg {
-    color: var(--neon-pink);
-    font-family: var(--font-code); /* Using variable */
-    font-size: 0.85rem;
-    margin-top: 5px;
-    border-left: 2px solid var(--neon-pink);
-    padding-left: 10px;
-}
-
-.auth-footer {
-    text-align: center;
-    margin-top: 20px;
-    color: #888;
-    font-size: 0.9rem;
-}
-.auth-footer a { color: var(--droid-green); text-decoration: underline; }
-
-
-
-/* =========================================
-   GAME CARD ICON ANIMATIONS
-   ========================================= */
-
-/* 1. Override the default full-size image style for icons */
-.card-visual .game-icon {
-    width: 140px;       /* Adjust size as needed */
-    height: 140px;
-    object-fit: contain;
-    opacity: 0.8;       /* Slight transparency for hologram feel */
-    
-    /* NEON GLOW EFFECT */
-    filter: drop-shadow(0 0 3px var(--droid-green));
-    
-    /* ANIMATION */
-    animation: hologram-float 2.5s ease-in-out infinite;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-/* 2. Hover Effects (Triggered when hovering the card) */
-.tech-card:hover .game-icon {
-    opacity: 1;
-    transform: scale(1.15) translateY(-10px); /* Pop out effect */
-    filter: drop-shadow(0 0 5px var(--droid-green)) 
-            drop-shadow(0 0 10px var(--droid-green)); /* Intense Glow */
-}
-
-/* 3. The Floating Animation Keyframes */
-@keyframes hologram-float {
-    0% {
-        transform: translateY(0px) scale(1);
-        filter: drop-shadow(0 0 2px var(--droid-green));
-    }
-    50% {
-        transform: translateY(-15px) scale(1.02); /* Moves up */
-        filter: drop-shadow(0 0 8px var(--droid-green)); /* Glow pulsates */
-    }
-    100% {
-        transform: translateY(0px) scale(1);
-        filter: drop-shadow(0 0 2px var(--droid-green));
-    }
-}
