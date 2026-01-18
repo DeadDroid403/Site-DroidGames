@@ -102,6 +102,31 @@ require 'config.php';
             font-size: 0.9rem;
             color: #888;
         }
+
+        /* --- MOBILE FIXES (Safe Version) --- */
+        @media (max-width: 768px) {
+            /* 1. Unlock height so you can scroll */
+            .compact-container {
+                height: auto !important;
+                overflow-y: auto !important;
+                display: block !important; /* Resets flex layout to avoid stretching */
+                padding-top: 100px !important; /* Clear header */
+                padding-bottom: 40px !important;
+            }
+
+            /* 2. Target the grid SPECIFICALLY on this page */
+            /* We use !important to override the inline 'grid-template-columns: repeat(3...)' */
+            .games-grid {
+                grid-template-columns: 1fr !important; /* Force 1 column */
+                gap: 20px !important;
+            }
+
+            /* 3. Ensure cards fill the width */
+            .contact-card {
+                width: 100% !important;
+                margin-bottom: 15px;
+            }
+        }
     </style>
 </head>
 <body>

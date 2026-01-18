@@ -41,6 +41,7 @@ function handleFetch($pdo, $userId, $input) {
     $topic = $input['category'] ?? 'programming';
     $difficulty = $input['difficulty'] ?? 'Medium';
     $limit = 15;
+    $errors = null;
     
     // NEW: Client sends IDs it already has currently loaded. Exclude them!
     $excludeIds = $input['exclude_ids'] ?? [];
@@ -48,13 +49,18 @@ function handleFetch($pdo, $userId, $input) {
     $questions = getUnsolvedQuestions($pdo, $userId, $topic, $difficulty, $limit, $excludeIds);
 
     if (count($questions) < $limit) {
-        stockpileQuestions($pdo, $topic, $difficulty);
+        stockpileQuestions($pdo, $topic, $difficulty,$errors);
         $questions = getUnsolvedQuestions($pdo, $userId, $topic, $difficulty, $limit, $excludeIds);
     }
 
     if (empty($questions)) {
+        if ($errors) {
+        echo json_encode(['status' => 'error', 'message' => "$errors"]);
+        return;
+        } else {
         echo json_encode(['status' => 'error', 'message' => 'No new questions available.']);
         return;
+        }
     }
 
     echo json_encode([
@@ -143,8 +149,8 @@ function countAvailableQuestions($pdo, $userId, $topic, $difficulty) {
     return $stmt->fetchColumn();
 }
 
-function stockpileQuestions($pdo, $topic, $difficulty) {
-    $aiQuestions = fetchFromAI($topic, $difficulty);
+function stockpileQuestions($pdo, $topic, $difficulty, &$errors = null) {
+    $aiQuestions = fetchFromAI($topic, $difficulty, $errors);
     
     if ($aiQuestions) {
         $insertSql = "INSERT IGNORE INTO questions (topic, difficulty, question, a, b, c, d, answer, content_hash) 
@@ -178,9 +184,9 @@ function stockpileQuestions($pdo, $topic, $difficulty) {
 // ==========================================
 // AI LOGIC (Unchanged)
 // ==========================================
-function fetchFromAI($topic, $difficulty) {
+function fetchFromAI($topic, $difficulty, &$errors = null) {
     // Use your specific key or environment variable
-    $apiKey = getenv('API_TOKEN') ?: 'sk-or-v1-e373631...';
+    $apiKeys = [getenv('API_TOKEN'),getenv('API_TOKEN2')];
     
     $prompt = <<<EOD
 SYSTEM:
@@ -212,15 +218,11 @@ Set the topic to $topic.
 Set the difficulty to $difficulty.   
 Output must be exactly one JSON array of 15 objects conforming to the schema above—no extra text.
 EOD;
-
-    $maxAttempts = 1; 
     
-    for ($i = 0; $i < $maxAttempts; $i++) {
+    foreach ($apiKeys as $index => $apiKey) {
         try {
-            // CHANGED: Restored to v1/completions (Your working endpoint)
             $ch = curl_init('https://openrouter.ai/api/v1/completions');
             
-            // CHANGED: Restored your specific body structure
             $body = [
                 'model' => 'google/gemma-3-27b-it:free',
                 'prompt' => $prompt,
@@ -239,8 +241,6 @@ EOD;
                 ],
                 CURLOPT_POSTFIELDS => json_encode($body),
                 CURLOPT_TIMEOUT => 60,
-                // Uncomment if running on local Windows setup without certificates
-                // CURLOPT_SSL_VERIFYPEER => false 
             ]);
 
             $response = curl_exec($ch);
@@ -249,20 +249,39 @@ EOD;
             curl_close($ch);
 
             $data = json_decode($response, true);
-            
-            // CHANGED: Restored your parsing logic for 'choices' -> 'text'
+
+            // 3. CHECK FOR RATE LIMIT ERROR (429)
+            if (isset($data['error'])) {
+                $errorCode = $data['error']['code'] ?? 0;
+                
+                // If Rate Limit Exceeded, print msg and Continue to next key
+                if ($errorCode == 429) {
+                    if ($index == 1) {
+                        $errors = "Unable to fetch, LIMIT REACHED !!!";
+                    }
+                    continue;
+                }
+
+                // If other error, throw exception to catch block
+                throw new Exception("API Error: " . ($data['error']['message'] ?? 'Unknown'));
+            }
+
+            // 4. Parse Success Response
             $text = $data['choices'][0]['text'] ?? null;
 
             if ($text) {
-                // Parse JSON from text
                 $start = strpos($text, '[');
                 $end = strrpos($text, ']');
                 if ($start !== false && $end !== false) {
                     $jsonStr = substr($text, $start, $end - $start + 1);
                     $questions = json_decode($jsonStr, true);
-                    if (is_array($questions)) return $questions;
+                    
+                    if (is_array($questions)) {
+                        return $questions; // SUCCESS: Return data and exit function
+                    }
                 }
             }
+
         } catch (Exception $e) {
             sleep(1);
         }

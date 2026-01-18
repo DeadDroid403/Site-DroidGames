@@ -32,7 +32,7 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
 
     <style>
-        /* --- LAYOUT FIXES --- */
+        /* --- LAYOUT FIXES (Desktop Defaults) --- */
         .hud-panel {
             max-width: 900px;
             margin: 90px auto 40px; 
@@ -50,9 +50,24 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             font-family: 'Share Tech Mono';
             box-shadow: 0 0 10px rgba(57, 255, 20, 0.1);
         }
+        .stat-item {
+            flex: 1;        /* Makes all 3 items take up exactly 33.3% width */
+            width: 0;       /* CSS trick to ensure they don't expand based on content */
+            min-width: 0;   /* CRITICAL FIX: Allows flex items to shrink below content size */
+        }
         
         .stat-item span { color: #888; font-size: 0.8rem; display: block; letter-spacing: 1px;}
-        .stat-item strong { color: white; font-size: 1.2rem; color: var(--droid-green); }
+        
+        .stat-item strong { 
+            color: white; 
+            font-size: 1.2rem; 
+            color: var(--droid-green);
+            /* CRITICAL FIX: Ensure long text doesn't break layout even on desktop */
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis; 
+        }
 
         .question-card {
             background: rgba(5, 5, 5, 0.95);
@@ -74,7 +89,6 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
-            /* Ensure animations don't trigger scrollbars during exit */
             overflow: hidden; 
         }
 
@@ -87,13 +101,10 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             font-family: 'Rajdhani';
             font-size: 1.1rem;
             cursor: pointer;
-            transition: border-color 0.2s, background 0.2s; /* Removed all to prevent conflict with animate.css transform */
+            transition: border-color 0.2s, background 0.2s; 
             position: relative;
-            /* overflow: hidden; Removed to allow animation effects */
             display: flex;
             align-items: center;
-            
-            /* Ensure animation speed is consistent */
             --animate-duration: 0.8s;
         }
         
@@ -119,9 +130,7 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
             font-weight: bold;
         }
         
-        .option-btn.correct * {
-            color: #000000 !important;
-        }
+        .option-btn.correct * { color: #000000 !important; }
 
         .option-btn.wrong { 
             background: rgba(255, 0, 85, 0.2) !important; 
@@ -176,6 +185,75 @@ $diffDisplay = strtoupper(htmlspecialchars($_GET['difficulty']));
         #audio-toggle:hover { transform: scale(1.1); box-shadow: 0 0 20px var(--droid-green); color: black; }
         #audio-toggle.muted { border-color: #666; color: #666; box-shadow: none; }
         #audio-toggle.muted:hover { background: #333; color: white; }
+
+        /* --- MOBILE GAMEPLAY OVERRIDES (Merged) --- */
+        @media (max-width: 768px) {
+            
+            /* 1. Fix the Top HUD (Stack it!) */
+            .hud-panel {
+                margin-top: 80px; 
+                padding: 10px;
+            }
+
+            .hud-stats {
+                flex-direction: row; 
+                padding: 10px;
+                gap: 5px;
+            }
+
+            /* 2. Fix Text Sizing and Truncation */
+            .stat-item {
+                min-width: 0; /* Important for flex child to shrink */
+            }
+
+            .stat-item strong {
+                font-size: 0.85rem !important; 
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis; /* Adds "..." */
+            }
+
+            .stat-item span {
+                font-size: 0.6rem !important; 
+            }
+
+            /* 3. Stack the Answer Options */
+            .options-grid {
+                grid-template-columns: 1fr; 
+                gap: 12px;
+            }
+
+            /* 4. Make Buttons More Tappable */
+            .option-btn {
+                padding: 15px;
+                font-size: 1rem;
+            }
+
+            /* 5. Adjust Question Text Size */
+            .question-card {
+                padding: 25px;
+                min-height: auto; 
+            }
+            
+            .question-text {
+                font-size: 1.1rem; 
+            }
+
+            /* 6. Fix Next Button Alignment */
+            #btn-next-container {
+                text-align: center; 
+            }
+            
+            .btn-next {
+                width: 100%; 
+                padding: 15px 0;
+            }
+
+            /* 7. Prevent Header Flickering */
+            .profile-badge {
+                flex-shrink: 0; 
+            }
+        }
     </style>
 </head>
 <body>

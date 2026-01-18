@@ -49,10 +49,19 @@ body {
     background-color: var(--bg-dark);
     color: #e0e0e0;
     font-family: var(--font-main);
-    height: 100vh;
-    overflow: hidden;
+    min-height: 100vh;      /* Change height to min-height */
+    width: 100%;            /* Force width */
+    overflow-x: hidden;     /* Critical: Kills horizontal scrollbar */
+    overflow-y: auto;       /* Critical: Allows vertical scrolling */
+    position: relative;
     background-image: none;
     background-size: 40px 40px;
+}
+
+/* Add this new rule right after body */
+html {
+    width: 100%;
+    overflow-x: hidden;
 }
 
 /* Scanline Overlay */
@@ -171,46 +180,60 @@ header {
     animation: pulse-green 2s infinite;
 }
 
+/* =========================================
+   UPDATED NAV LINKS ANIMATION
+   ========================================= */
 .nav-links {
     display: flex;
     gap: 40px;
-    /* UPDATED: Applied Merienda via Variable */
     font-family: var(--font-script);
-    font-weight: 700; /* Added weight for better visibility */
+    font-weight: 700;
 }
 
 .nav-links li a {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     color: #888;
     text-transform: uppercase;
     position: relative;
+    padding: 0 2px; /* Add a tiny bit of space for the brackets */
+    transition: color 0.3s ease;
 }
 
-.nav-links li a:hover, .nav-links li a.active {
+.nav-links li a:hover, 
+.nav-links li a.active {
     color: var(--droid-green);
-    text-shadow: 0 0 4px var(--droid-green);
+    text-shadow: 0 0 3px var(--droid-green);
 }
 
-.nav-links li a::after {
+/* LEFT BRACKET [ */
+.nav-links li a::before {
     content: '[';
     position: absolute;
-    left: -15px;
-    opacity: 0;
-    transition: 0.5s;
+    left: -20px;       /* Start further out */
+    opacity: 0;        /* Start invisible */
+    transition: all 0.3s ease; /* Smooth symmetric transition */
     color: var(--droid-green);
 }
-.nav-links li a::before {
+
+/* RIGHT BRACKET ] */
+.nav-links li a::after {
     content: ']';
     position: absolute;
-    right: -15px;
-    opacity: 0;
-    transition: 0.5s;
+    right: -20px;      /* Start further out */
+    opacity: 0;        /* Start invisible */
+    transition: all 0.3s ease; /* Smooth symmetric transition */
     color: var(--droid-green);
 }
-.nav-links li a:hover::after, .nav-links li a:hover::before {
+
+/* HOVER STATE - Move them inward symmetrically */
+.nav-links li a:hover::before {
     opacity: 1;
-    left: -10px;
-    right: -10px;
+    left: -12px;       /* Slide in to this position */
+}
+
+.nav-links li a:hover::after {
+    opacity: 1;
+    right: -12px;      /* Slide in to this position */
 }
 
 .profile-badge {
@@ -312,14 +335,139 @@ header {
 
 
 /* =========================================
-   RESPONSIVENESS
+   MOBILE RESPONSIVENESS FIXES (Add to bottom of style.css)
    ========================================= */
 @media (max-width: 768px) {
-    header { padding: 0 20px; }
-    .nav-links { display: none; }
-    .glitch-wrapper { font-size: 3rem; }
-    .section-header { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .games-grid { grid-template-columns: 1fr; }
+    /* 1. Fix the Giant Text */
+    .glitch-wrapper {
+        font-size: 2.8rem !important; /* Shrink from 6rem to fit phone */
+        line-height: 1.2;
+    }
+    
+    .section-title {
+        font-size: 2.2rem !important;
+    }
+
+    /* 2. Fix the Header/Navbar */
+    header {
+        padding: 0 15px;
+        height: 70px;
+        display: flex;              /* Ensure flexbox is active */
+        flex-wrap: nowrap;          /* Force single line */
+        justify-content: space-between;
+        align-items: center;
+        overflow: hidden;           /* Clip any overflow */
+    }
+    
+    .logo {
+        font-size: 1.4rem; /* Smaller logo */
+    }
+    
+    /* Hide the text links on mobile, keep the profile badge */
+    .nav-links {
+        display: none; 
+    }
+
+    /* 3. Fix the Spinning Rings (They cause side-scrolling) */
+    .hud-ring {
+        width: 300px !important;
+        height: 300px !important;
+        opacity: 0.3; /* Dim them so they don't distract */
+        left: 50%;
+        top: 50%;
+        margin-left: -150px; /* Center alignment fix */
+        margin-top: -150px;
+    }
+    
+    /* 4. Fix Content Widths */
+    .hero-content {
+        padding: 0 20px;
+        width: 100%;
+    }
+    
+    .subtitle {
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+    }
 }
 
 
+/* =========================================
+   HAMBURGER MENU STYLES (Add to bottom)
+   ========================================= */
+
+/* 1. Desktop Default: Hide Hamburger */
+.hamburger {
+    display: none;
+    cursor: pointer;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.hamburger .bar {
+    width: 25px;
+    height: 3px;
+    background-color: white;
+    transition: 0.3s;
+}
+
+/* 2. Mobile Logic */
+@media (max-width: 768px) {
+    /* Show Hamburger */
+    .hamburger {
+        display: flex;
+        z-index: 2000; /* Above the menu overlay */
+    }
+
+    /* Animate Hamburger to X when open */
+    .hamburger.open .bar:nth-child(1) { transform: rotate(45deg) translate(5px, 6px); background: var(--droid-green); }
+    .hamburger.open .bar:nth-child(2) { opacity: 0; }
+    .hamburger.open .bar:nth-child(3) { transform: rotate(-45deg) translate(5px, -6px); background: var(--droid-green); }
+
+    /* The Mobile Menu Container */
+    .nav-links {
+        display: flex !important; /* Override the previous 'none' */
+        position: fixed;
+        top: 0;
+        right: -100%; /* Start Hidden off-screen */
+        width: 70%;   /* Cover 70% of screen */
+        height: 100vh;
+        background: rgba(10, 15, 10, 0.98); /* Dark background */
+        border-left: 2px solid var(--droid-green);
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1500;
+        box-shadow: -10px 0 30px rgba(0,0,0,0.8);
+    }
+
+    /* When Active (Added by JS) */
+    .nav-links.active {
+        right: 0; /* Slide In */
+    }
+
+    /* Style links inside mobile menu */
+    .nav-links li {
+        margin: 20px 0;
+        opacity: 0; /* Start hidden for animation */
+        animation: slideInText 0.5s forwards;
+    }
+    
+    /* Staggered animation for links */
+    .nav-links.active li:nth-child(1) { animation-delay: 0.1s; }
+    .nav-links.active li:nth-child(2) { animation-delay: 0.2s; }
+    .nav-links.active li:nth-child(3) { animation-delay: 0.3s; }
+    .nav-links.active li:nth-child(4) { animation-delay: 0.4s; }
+    .nav-links.active li:nth-child(5) { animation-delay: 0.5s; }
+
+    .nav-links li a {
+        font-size: 1.5rem;
+        color: white;
+    }
+}
+
+@keyframes slideInText {
+    from { transform: translateX(50px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}

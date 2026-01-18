@@ -25,6 +25,8 @@ EXPOSE 80
 
 RUN a2enmod rewrite
 
+RUN a2enmod headers
+
 COPY entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh

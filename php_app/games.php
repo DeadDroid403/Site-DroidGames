@@ -45,6 +45,24 @@ require 'config.php';
             </div>
 
             <!-- Card 2 -->
+            <div class="tech-card">
+                <div class="corner-accent c-tl"></div>
+                <div class="corner-accent c-br"></div>
+                
+                <div class="card-visual">
+                    <img src="assets/chess_logo.png" class="game-icon" alt="Chess Game Icon">
+                </div>
+
+                <div class="card-body">
+                    <div>
+                        <div class="card-tags">BOARD GAME // STRATEGY</div>
+                        <div class="card-title">CHESS</div>
+                        <p style="color: #666; font-size: 0.9rem;">Decisions Decide Destiny</p>
+                    </div>
+                    
+                    <button class="btn-launch" data-url="games/chessgame.php">LAUNCH</button>
+                </div>
+            </div>
         </div>
     </section>
     <script src="/static/loading_button.js"></script>

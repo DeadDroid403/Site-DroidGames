@@ -1,0 +1,557 @@
+/* chessgame CSS */
+
+/* 1. ICON SIZE OVERRIDE */
+.tech-card .game-icon {
+    width: 100px;
+    height: 100px;
+}
+
+/* 2. ELO BADGE (Right Side) */
+.bot-elo-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid var(--droid-green);
+    color: var(--droid-green);
+    padding: 5px 10px;
+    font-family: var(--font-code);
+    font-size: 0.9rem;
+    font-weight: bold;
+    z-index: 20;
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+}
+
+/* 3. DEFEATED BADGE (Left Side) */
+.bot-defeated-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid var(--droid-green);
+    color: var(--droid-green);
+    padding: 5px 10px;
+    font-family: var(--font-code);
+    font-size: 0.9rem;
+    font-weight: bold;
+    z-index: 20;
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+}
+
+/* --- MODAL STYLES --- */
+.modal-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    display: none;
+    justify-content: center; align-items: center;
+    opacity: 0; transition: opacity 0.3s;
+}
+
+.modal-overlay.active { display: flex; opacity: 1; }
+
+.config-box {
+    background: #0a0f0a;
+    border: 1px solid var(--droid-green);
+    width: 90%; max-width: 500px;
+    padding: 30px;
+    position: relative;
+    transform: scale(0.8);
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 0 40px rgba(57, 255, 20, 0.1);
+}
+
+.modal-overlay.active .config-box { transform: scale(1); }
+
+.config-title {
+    font-family: var(--font-display);
+    font-size: 2rem; color: white;
+    text-align: center; margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+.option-group { margin-bottom: 25px; }
+.option-label {
+    font-family: var(--font-code); color: var(--neon-blue);
+    margin-bottom: 10px; display: block; font-size: 0.9rem;
+}
+
+.radio-flex { display: flex; gap: 10px; }
+.radio-flex label { flex: 1; position: relative; cursor: pointer; }
+.radio-flex input { position: absolute; opacity: 0; }
+
+.radio-btn-visual {
+    display: block; text-align: center;
+    padding: 10px;
+    background: #111; border: 1px solid #333;
+    color: #666; font-family: var(--font-display);
+    transition: 0.2s;
+}
+
+.radio-flex input:checked + .radio-btn-visual {
+    background: rgba(57, 255, 20, 0.1);
+    border-color: var(--droid-green);
+    color: var(--droid-green);
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+}
+
+.btn-start {
+    width: 100%; padding: 15px;
+    background: var(--droid-green); color: black;
+    font-family: var(--font-display); font-size: 1.5rem;
+    border: none; cursor: pointer; font-weight: bold;
+    transition: 0.3s;
+}
+.btn-start:hover { box-shadow: 0 0 20px var(--droid-green); }
+
+
+/* Chessplay CSS */
+/* --- LAYOUT FIXES --- */
+.hud-panel {
+    max-width: 900px;
+    margin: 90px auto 20px; 
+    padding: 20px;
+}
+
+/* --- SLIM HUD UPDATES --- */
+.hud-stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(10, 20, 10, 0.9);
+    border: 1px solid var(--droid-green);
+    padding: 10px 25px;  /* Reduced padding */
+    margin-bottom: 30px; /* Reduced bottom margin */
+    height: 70px;        /* Fixed height for slim look */
+    font-family: 'Share Tech Mono';
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.1);
+}
+
+.stat-item { 
+    flex: 1; 
+    min-width: 0;
+    display: flex;       /* Flex to center content vertically */
+    flex-direction: column; 
+    justify-content: center;
+}
+
+/* Remove old span styling since we are deleting headers */
+.stat-item strong { 
+    color: white; 
+    font-size: 1.2rem; 
+    display: block;
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
+}
+
+/* Avatar & Info Container */
+/* Avatar & Info Container */
+/* Avatar & Info Container */
+.hud-avatar {
+    width: 55px; 
+    height: 55px;
+    box-sizing: border-box;
+    padding: 6px; 
+    border-radius: 50%;
+    border: 2px solid var(--droid-green);
+    background: transparent; 
+    object-fit: contain; 
+    margin-left: 15px;
+    box-shadow: 0 0 8px rgba(57, 255, 20, 0.2);
+}
+
+.opponent-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.1; /* Tighten text spacing */
+}
+
+.opponent-name {
+    color: var(--droid-green);
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.opponent-elo {
+    color: #888;
+    font-size: 0.8rem;
+    font-family: var(--font-code);
+}
+
+/* --- CHESS BOARD --- */
+/* --- FIXED BOARD LAYOUT --- */
+.board-container {
+    position: relative; /* Anchors the timers here */
+    max-width: 550px;   /* Matches board width */
+    margin: 0 auto 40px; /* Centers the board */
+    width: 100%;
+}
+
+#board {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    border: 2px solid var(--droid-green);
+    box-shadow: 0 0 30px rgba(57, 255, 20, 0.15);
+    background: #000;
+}
+
+/* --- TIMERS (Now stuck to board container) --- */
+.chess-timer {
+    position: absolute;
+    background: #050505;
+    border: 1px solid var(--droid-green);
+    color: var(--droid-green);
+    padding: 8px 15px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.2);
+    min-width: 110px;
+    text-align: center;
+    z-index: 10;
+}
+
+.chess-timer.active-timer {
+    background: var(--droid-green);
+    color: #000;
+    box-shadow: 0 0 20px var(--droid-green);
+    font-weight: bold;
+}
+
+.chess-timer.low-time {
+    border-color: var(--neon-pink);
+    color: var(--neon-pink);
+    box-shadow: 0 0 15px var(--neon-pink);
+    animation: pulse-red 1s infinite;
+}
+
+/* Positions */
+/* Opponent: Top Row (Top: 0), Left Side (Left: -120px) */
+#timer-opponent {
+    top: 0;
+    left: -130px; 
+    text-align: right;
+}
+
+/* Player: Bottom Row (Bottom: 0), Right Side (Right: -120px) */
+#timer-player {
+    bottom: 0;
+    right: -130px;
+    text-align: left;
+}
+
+@keyframes pulse-red {
+    0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; }
+}
+
+/* Colors matching theme */
+.square {
+    width: 100%; height: 100%;
+    display: flex; justify-content: center; align-items: center;
+    cursor: pointer; position: relative;
+}
+/* --- THEME UPDATE: CLASSIC WOOD --- */
+
+/* 1. Light Squares (Beige Oak) */
+.square.light { 
+    background-color: #EEDC9A; 
+    /* CSS Magic: Subtle wood grain effect */
+    background-image: repeating-linear-gradient(
+        45deg, 
+        rgba(0,0,0,0.03) 0px, 
+        rgba(0,0,0,0.03) 1px, 
+        transparent 1px, 
+        transparent 10px
+    );
+}
+
+/* 2. Dark Squares (Rich Brown) */
+.square.dark { 
+    background-color: #A06F3E; 
+    /* CSS Magic: Subtle wood grain effect */
+    background-image: repeating-linear-gradient(
+        45deg, 
+        rgba(0,0,0,0.08) 0px, 
+        rgba(0,0,0,0.08) 1px, 
+        transparent 1px, 
+        transparent 10px
+    );
+}
+
+/* 3. Highlights (Updated to yellow/orange to match wood) */
+.square.selected { 
+    background: rgba(255, 255, 0, 0.5) !important; 
+    box-shadow: inset 0 0 10px rgba(100, 50, 0, 0.8); 
+}
+.square.last-move { 
+    
+    /* Warm Golden-Yellow overlay (Standard for wood boards) */
+    background: rgba(255, 235, 59, 0.5) !important;
+    
+    /* Subtle inner shadow for depth, instead of neon glow */
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.25) !important;
+}
+/* 3. Highlights (Updated: Smaller, No Glow, Defined Circle) */
+.square.valid-move::after {
+    content: ''; 
+    
+    /* Smaller size (was 25%) */
+    width: 21%; 
+    height: 21%;
+    
+    /* Bright Green background */
+    background: var(--droid-green); 
+    
+    /* Removed Glow */
+    box-shadow: none;
+
+    /* Added border for a sharp "proper circle" look */
+    border: 1px solid rgba(0, 0, 0, 0.5);
+
+    border-radius: 50%; 
+    position: absolute;
+    z-index: 10; 
+}
+
+/* 4. PIECES (Removed the heavy white/black glow to fit the wood look) */
+.piece-img {
+    width: 88%; 
+    height: 88%;
+    pointer-events: none; 
+    /* Soft shadow for depth on the board */
+    filter: drop-shadow(1px 2px 2px rgba(0,0,0,0.5));
+    transition: transform 0.2s;
+}
+
+
+/* BLACK PIECES (Targets filenames like Chess_qdt45.svg) */
+/* Effect: White Outline + White Glow */
+.piece-img[src*="dt45.svg"] {
+    filter: drop-shadow(0 0 1px #ffffff) 
+            drop-shadow(0 0 4px rgba(255, 255, 255, 0.5));
+}
+
+/* WHITE PIECES (Targets filenames like Chess_qlt45.svg) */
+/* Effect: Black Outline + Black Shadow */
+.piece-img[src*="lt45.svg"] {
+    filter: drop-shadow(0 0 1px #000000) 
+            drop-shadow(0 0 4px rgba(0, 0, 0, 0.6));
+}
+
+/* 5. BOARD FLIP LOGIC (Fixes Upside Down Pieces) */
+/* When board rotates 180, we must rotate pieces 180 to stand them up */
+#board.flipped { transform: rotate(180deg); }
+#board.flipped .square { transform: rotate(180deg); } /* Rotate squares (containing pieces) back */
+
+/* Status Display Below Board */
+#status-display {
+    font-family: 'Orbitron';
+    text-align: center;
+    color: white;
+    font-size: 1.2rem;
+    margin-top: 20px;
+    height: 30px;
+}
+
+
+/* PROMOTION MODAL STYLES */
+.promo-modal {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(5px);
+    z-index: 10000;
+    display: none; /* Hidden by default */
+    justify-content: center; align-items: center;
+}
+.promo-box {
+    background: #0a0f0a;
+    border: 1px solid var(--droid-green);
+    padding: 30px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(57, 255, 20, 0.2);
+}
+.promo-title {
+    font-family: var(--font-display);
+    color: white; font-size: 1.5rem; margin-bottom: 20px;
+}
+.promo-options {
+    display: flex; gap: 20px;
+}
+.promo-btn { 
+    border: 1px solid #333;
+    padding: 10px; cursor: pointer; transition: 0.2s;
+    width: 80px; height: 80px;
+    display: flex; justify-content: center; align-items: center;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+.promo-btn:hover {
+    border-color: var(--droid-green);
+    box-shadow: 0 0 15px rgba(57, 255, 20, 0.3);
+    transform: translateY(-5px);
+}
+.promo-btn img { width: 100%; height: 100%; }
+
+
+/* --- P2P TABLETOP MODE (FIXED) --- */
+.piece-img { transition: transform 0.4s ease; }
+
+/* SCENARIO 1: STANDARD BOARD (You are White, sitting at bottom) */
+/* White's Turn: Pieces face You (0deg) */
+#board.p2p-mode:not(.flipped) .piece-img {
+    transform: rotate(0deg);
+}
+/* Black's Turn: Pieces face Opponent (180deg) */
+#board.p2p-mode:not(.flipped).turn-black .piece-img {
+    transform: rotate(180deg);
+}
+
+/* SCENARIO 2: FLIPPED BOARD (You are Black, sitting at bottom) */
+/* White's Turn: Pieces face Opponent at top (180deg) */
+#board.p2p-mode.flipped .piece-img {
+    transform: rotate(180deg);
+}
+/* Black's Turn: Pieces face You at bottom (0deg) */
+#board.p2p-mode.flipped.turn-black .piece-img {
+    transform: rotate(0deg);
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS FIXES
+   ========================================= */
+@media (max-width: 768px) {
+    /* --- 1. COMPACT & STYLIZED HUD --- */
+    .hud-panel {
+        margin-top: 85px; /* Clear fixed header */
+        padding: 0 10px;  /* Minimal side padding */
+    }
+
+    .hud-stats {
+        /* Switch to Grid for structured layout */
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* Two equal columns */
+        grid-template-rows: auto auto;  /* Auto rows */
+        gap: 8px 15px;                  /* Gap: Row 8px, Col 15px */
+        
+        height: auto;
+        padding: 12px;
+        background: rgba(5, 10, 5, 0.95); /* Slightly darker for contrast */
+        border: 1px solid var(--droid-green);
+        box-shadow: 0 0 15px rgba(57, 255, 20, 0.1);
+        align-items: center;
+    }
+
+    /* ITEM 1: STATUS (Top Left) */
+    .stat-item:nth-child(1) {
+        grid-column: 1 / 2;
+        grid-row: 1 / 2;
+        justify-content: flex-start !important;
+        align-items: flex-start !important;
+        text-align: left !important;
+    }
+
+    /* ITEM 2: TURN INDICATOR (Bottom Center - Spans full width) */
+    .stat-item:nth-child(2) {
+        grid-column: 1 / 3; /* Span full width for emphasis */
+        grid-row: 2 / 3;
+        justify-content: center !important;
+        padding-top: 8px;
+        border-top: 1px dashed rgba(57, 255, 20, 0.3); /* Separator line */
+        margin-top: 5px;
+    }
+
+    /* ITEM 3: OPPONENT INFO (Top Right) */
+    .stat-item:nth-child(3) {
+        grid-column: 2 / 3;
+        grid-row: 1 / 2;
+        justify-content: flex-end !important;
+        flex-direction: row-reverse; /* Avatar on right, text on left */
+        text-align: right !important;
+        align-items: center !important;
+    }
+
+    /* --- TEXT STYLING FIXES --- */
+    #status-display {
+        font-size: 0.8rem !important;
+        color: #888;
+        letter-spacing: 1px;
+    }
+
+    #turn-indicator {
+        font-size: 1.1rem !important; /* Larger for readability */
+        font-weight: bold;
+        color: white;
+        text-shadow: 0 0 5px var(--droid-green);
+    }
+
+    .opponent-info {
+        align-items: flex-end; /* Align text to right */
+        margin-right: 8px;     /* Space between text and avatar */
+    }
+    
+    .opponent-name { font-size: 0.95rem; line-height: 1.2; }
+    .opponent-elo { font-size: 0.75rem; color: #666; }
+
+    .hud-avatar {
+        margin: 0; /* Reset margins */
+        width: 45px; height: 45px; /* Good size for mobile */
+    }
+
+    /* --- 2. BOARD & TIMERS --- */
+    .board-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 15px;
+        width: 100%;
+    }
+
+    .chess-timer {
+        position: static;
+        width: auto;
+        min-width: 120px;
+        padding: 4px 15px;
+        margin: 8px 0;
+        font-size: 1.1rem;
+        background: #080808;
+        border: 1px solid #333;
+        color: var(--droid-green);
+        box-shadow: none; /* Cleaner look */
+        text-align: center !important;
+    }
+    
+    /* Highlight active timer */
+    .chess-timer.active-timer {
+        background: var(--droid-green);
+        color: black;
+        border-color: var(--droid-green);
+        box-shadow: 0 0 10px var(--droid-green);
+    }
+
+    #board {
+        width: 92vw;
+        height: 92vw;
+        max-width: 400px;
+        max-height: 400px;
+        margin: 5px 0;
+    }
+
+    /* --- 3. MUTE BUTTON --- */
+    #audio-toggle {
+        bottom: 15px !important;
+        right: 15px !important;
+        width: 40px !important;
+        height: 40px !important;
+        font-size: 1.2rem !important;
+        background: rgba(0, 0, 0, 0.9) !important;
+        border: 1px solid var(--droid-green) !important;
+        opacity: 1 !important;
+        z-index: 100;
+    }
+}

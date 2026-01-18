@@ -11,20 +11,17 @@ require 'config.php';
     <link rel="stylesheet" href="/static/game.css">
     <link rel="stylesheet" href="/static/stars.css">
     <style>
-        /* --- LOCAL OVERRIDES TO FIT SCREEN (No Scroll) --- */
-        
+        /* --- LOCAL OVERRIDES TO FIT SCREEN (Desktop) --- */
         .compact-container {
             height: 100vh;
             display: flex;
             flex-direction: column;
-            /* FIX: Changed from 'center' to 'flex-start' to remove the big gap */
             justify-content: flex-start; 
-            /* Fixed offset: 80px (Header) + 40px (Buffer) */
             padding-top: 120px !important; 
             padding-left: 5% !important;
             padding-right: 5% !important;
             box-sizing: border-box;
-            overflow: hidden; /* Maintain no-scroll */
+            overflow: hidden; /* No scroll on Desktop */
         }
 
         .compact-header {
@@ -70,14 +67,29 @@ require 'config.php';
             min-height: 180px !important; 
             height: auto !important;
         }
-        
-        .compact-card .card-body {
-            padding: 15px !important;
-        }
+        .compact-card .card-body { padding: 15px !important; }
+        .compact-card .card-title { font-size: 1.5rem !important; margin-bottom: 5px !important; }
 
-        .compact-card .card-title {
-            font-size: 1.5rem !important;
-            margin-bottom: 5px !important;
+        /* --- MOBILE FIXES (Added This Section) --- */
+        @media (max-width: 768px) {
+            .compact-container {
+                height: auto !important;       /* Allow page to grow */
+                overflow-y: auto !important;   /* Enable scrolling */
+                padding-top: 100px !important; /* Adjust top padding */
+                padding-bottom: 40px !important;
+            }
+            
+            /* Force the grid to stack vertically on mobile */
+            .games-grid {
+                display: flex !important;      /* Override Grid */
+                flex-direction: column !important;
+                gap: 20px !important;
+            }
+            
+            /* Remove inline style restrictions if any */
+            .games-grid[style] {
+                grid-template-columns: 1fr !important;
+            }
         }
     </style>
 </head>

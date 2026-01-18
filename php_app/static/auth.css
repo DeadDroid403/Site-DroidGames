@@ -98,3 +98,60 @@
     90% { transform: translate3d(0, 5px, 0) scaleY(0.985); }
     to { transform: translate3d(0, 0, 0); }
 }
+
+
+/* =========================================
+   MOBILE AUTH FIXES (Corrected)
+   ========================================= */
+@media (max-width: 768px) {
+    .auth-wrapper {
+        /* 1. Fix Header Overlap: 
+           70px (Header Height) + 40px (Gap) = 110px Top Padding */
+        padding-top: 110px !important; 
+        
+        /* 2. Reset Alignment:
+           Allow it to sit naturally, not forced to center if screen is small */
+        align-items: flex-start !important; 
+        min-height: auto !important; /* Let content dictate height */
+        padding-bottom: 40px;
+    }
+
+    .auth-box {
+        /* 3. Make Box Smaller & Cleaner */
+        width: 85% !important;        /* Narrower width (was 90-100%) */
+        margin: 0 auto;               /* Center horizontally */
+        padding: 25px 20px !important;/* Smaller internal padding */
+        
+        /* Optional: Remove heavy shadow on mobile for cleaner look */
+        box-shadow: 0 0 15px rgba(57, 255, 20, 0.1); 
+    }
+
+    /* 4. Shrink Text Elements */
+    .auth-box h2 {
+        font-size: 1.6rem !important;
+        margin-bottom: 5px !important;
+    }
+    
+    .auth-box p {
+        font-size: 0.8rem !important;
+        margin-bottom: 20px !important;
+    }
+
+    /* 5. Tighter Input Spacing */
+    .form-group {
+        margin-bottom: 15px !important;
+    }
+
+    .form-input {
+        padding: 10px !important;
+        font-size: 1rem !important;
+    }
+    
+    /* 6. Button Sizing */
+    .primary-btn {
+        width: 100% !important;
+        padding: 12px !important;
+        font-size: 1.1rem !important;
+        margin-top: 10px !important;
+    }
+}

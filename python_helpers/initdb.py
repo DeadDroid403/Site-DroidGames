@@ -1,6 +1,5 @@
 import os
 import pymysql
-import warnings
 
 DB_CONFIG = {
     "host": os.getenv("MYSQL_HOST", "mysql"),   # default for docker-compose
@@ -23,7 +22,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 """
 
-# 2. QUESTIONS TABLE (Now includes content_hash in definition)
+# 2. QUESTIONS TABLE
 CREATE_TABLE_QUESTIONS = """
 CREATE TABLE IF NOT EXISTS questions (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -54,6 +53,19 @@ CREATE TABLE IF NOT EXISTS user_solved_questions (
 );
 """
 
+# 4. USER CHESS VICTORIES TABLE
+CREATE_TABLE_USER_CHESS_VICTORIES = """
+CREATE TABLE IF NOT EXISTS user_chess_victories (
+    user_id INT NOT NULL,
+    bot_difficulty VARCHAR(50) NOT NULL,
+    wins INT DEFAULT 1,
+    last_won_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, bot_difficulty),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+"""
+
 def main():
     missing = [k for k, v in DB_CONFIG.items() if v is None]
     if missing:
@@ -62,50 +74,19 @@ def main():
     conn = pymysql.connect(**DB_CONFIG)
     try:
         with conn.cursor() as cursor:
-            print("--- Checking Tables ---")
-            
-            # Create Base Tables
+            print("--- Initializing Database ---")
+
             cursor.execute(CREATE_TABLE_USERS)
             print("✅ users table ready")
-            
+
             cursor.execute(CREATE_TABLE_QUESTIONS)
             print("✅ questions table ready")
 
             cursor.execute(CREATE_TABLE_USER_SOLVED)
             print("✅ user_solved_questions table ready")
 
-            # --- MIGRATION CHECKS (For existing databases) ---
-            print("--- Checking Columns & Indexes ---")
-            
-            # Check/Add 'content_hash' column if missing (Safety for old DBs)
-            try:
-                cursor.execute("ALTER TABLE questions ADD COLUMN content_hash VARCHAR(32);")
-                print("   -> Added missing 'content_hash' column")
-            except pymysql.err.OperationalError as e:
-                if e.args[0] == 1060: # Duplicate column name code
-                    print("   -> 'content_hash' column already exists")
-                else:
-                    raise e
-
-            # Check/Add Index on content_hash
-            try:
-                cursor.execute("CREATE UNIQUE INDEX idx_content_hash ON questions (content_hash);")
-                print("   -> Created index 'idx_content_hash'")
-            except pymysql.err.OperationalError as e:
-                if e.args[0] == 1061: # Duplicate key name code
-                    print("   -> 'idx_content_hash' already exists")
-                else:
-                    raise e
-
-            # Check/Add Index on topic, difficulty
-            try:
-                cursor.execute("CREATE INDEX idx_topic_diff ON questions (topic, difficulty);")
-                print("   -> Created index 'idx_topic_diff'")
-            except pymysql.err.OperationalError as e:
-                if e.args[0] == 1061: # Duplicate key name code
-                    print("   -> 'idx_topic_diff' already exists")
-                else:
-                    raise e
+            cursor.execute(CREATE_TABLE_USER_CHESS_VICTORIES)
+            print("✅ user_chess_victories table ready")
 
             print("\nDatabase initialization complete.")
 

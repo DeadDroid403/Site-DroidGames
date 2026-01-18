@@ -1,8 +1,4 @@
 /* STAR BACKGROUND SYSTEM */
-body {
-    background-color: #050505; /* Deep black/grey background */
-    overflow-x: hidden; /* Prevent horizontal scrollbar */
-}
 
 /* 1. STATIC BACKGROUND STARS */
 .static-star {

@@ -125,8 +125,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function triggerPrefetch() {
         console.log("Queue low. Sending Prefetch Signal...");
-        // Just call fetchBatch, we don't await it here to keep UI responsive
-        fetchBatch();
+        fetch(GAME_CONFIG.handlerUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'prefetch',
+                category: GAME_CONFIG.category,
+                difficulty: GAME_CONFIG.difficulty
+            })
+        }).catch(err => console.error("Prefetch error:", err));
     }
 
     async function renderQuestion() {
@@ -224,14 +231,13 @@ document.addEventListener('DOMContentLoaded', () => {
         ui.btnNext.style.display = 'inline-block';
         
         markQuestionSolved(state.currentQuestion.id);
-
-        if (state.queue.length === 10) triggerPrefetch();
-        if (state.queue.length <= 3 && !state.isFetching) fetchBatch();
     }
 
     function nextQuestion() {
         state.totalAnswered++;
         state.queue.shift(); 
+        if (state.queue.length === 10 && !state.isFetching) triggerPrefetch();
+        if (state.queue.length <= 5 && !state.isFetching) fetchBatch();
         renderQuestion();
     }
 });

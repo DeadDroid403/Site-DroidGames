@@ -215,3 +215,34 @@
     }
 }
 
+
+/* =========================================
+   MOBILE GRID FIXES (Add to bottom of game.css)
+   ========================================= */
+@media (max-width: 768px) {
+    /* 1. Stack Games Vertically */
+    .games-grid {
+        grid-template-columns: 1fr; /* 1 column instead of 3 */
+        gap: 20px;
+    }
+
+    /* 2. Adjust Section Padding (THE FIX) */
+    .section-container {
+        /* Top: 100px (Clears the 70px header + 30px gap) */
+        /* Sides: 5% */
+        /* Bottom: 40px */
+        padding: 100px 5% 40px; 
+    }
+
+    /* 3. Stack the Header (Title vs Button) */
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    /* 4. Fix Card Height on Mobile */
+    .tech-card {
+        height: 350px; /* Slightly shorter on mobile */
+    }
+}
